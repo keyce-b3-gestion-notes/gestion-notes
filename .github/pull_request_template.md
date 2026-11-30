@@ -38,3 +38,7 @@ Présenter les problèmes, leurs solutions et les
 - [ ] La documentation est actualisée si nécessaire.
 - [ ] Aucun secret ou fichier sensible n'est publié.
 - [ ] Une revue indépendante est demandée.
+- [ ] Aucun fichier genere n'est versionne.
+- [ ] Les commentaires de revue sont traites avant fusion.
+- [ ] Les contributions sont correctement attribuees.
+- [ ] Les usages eventuels de l'IA sont declares.
