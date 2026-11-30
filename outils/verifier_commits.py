@@ -1,3 +1,4 @@
+
 """Verifier les messages de commit d'une pull request."""
 
 import argparse
@@ -9,9 +10,17 @@ PATTERN = re.compile(
     r"(?:\([^\s()]+\))?!?: \S.*"
 )
 
+MERGE_PATTERN = re.compile(
+    r"Merge pull request #[1-9][0-9]* from [^/\s]+/\S+"
+)
 
-def valid_subject(subject):
-    return PATTERN.fullmatch(subject) is not None
+
+def valid_subject(subject, parents=()):
+    """Valider un message conventionnel ou une fusion GitHub reelle."""
+    if PATTERN.fullmatch(subject):
+        return True
+
+    return len(parents) == 2 and MERGE_PATTERN.fullmatch(subject) is not None
 
 
 def main():
@@ -26,7 +35,7 @@ def main():
             "log",
             "--no-show-signature",
             "--no-notes",
-            "--format=%H%x09%s",
+            "--format=%H%x09%P%x09%s",
             f"{args.base}..{args.head}",
             "--",
         ],
@@ -40,10 +49,10 @@ def main():
     total = 0
 
     for line in result.stdout.splitlines():
-        sha, subject = line.split("\t", 1)
+        sha, parents, subject = line.split("\t", 2)
         total += 1
 
-        if valid_subject(subject):
+        if valid_subject(subject, parents.split()):
             print(f"OK {sha[:12]} : {subject}")
         else:
             print(f"ERREUR {sha[:12]} : {subject}")
