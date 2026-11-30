@@ -11,6 +11,8 @@ TP final Git et GitHub — Groupe 10.
 - develop : intégration des contributions.
 - feature/* : nouvelles fonctionnalités.
 - fix/* : corrections de bugs.
+- release/* : preparation des versions stables.
+- hotfix/* : corrections urgentes des versions publiees.
 
 Chaque membre travaille sur une branche dédiée.
 Les modifications directes sur main et develop sont interdites
@@ -46,7 +48,9 @@ Utiliser fix/numero-description pour un bug.
 
 Respecter la convention Conventional Commits :
 
-    type: description concise
+    type(scope): description concise
+
+Le scope est facultatif. Le marqueur ! peut signaler une modification incompatible.
 
 Types autorisés par convention d'équipe :
 
@@ -73,9 +77,9 @@ et associés au travail réellement effectué.
 
 ## 6. Activation des hooks Git
 
-Les hooks partagés sont prévus dans .githooks.
+Les hooks partagés sont disponibles dans .githooks.
 
-Après leur livraison dans le dépôt :
+Pour les activer :
 
     git config --local core.hooksPath .githooks
 
@@ -92,6 +96,7 @@ Ne pas contourner les hooks pour masquer une erreur.
 
     python -m pytest
     python -m ruff check .
+    python -m build
     git diff --check
     git status
 
@@ -127,11 +132,27 @@ Les versions suivent le versionnage sémantique :
 
     MAJEURE.MINEURE.CORRECTIF
 
-La version finale attendue est v1.0.0.
+Les livraisons obligatoires sont :
+
+- v1.0.0 : premiere version stable.
+- v1.0.1 : version corrective.
+
+La version declaree dans pyproject.toml doit correspondre a celle de gestion_notes/__init__.py.
+
+Les versions stables sont marquees par des tags sur main apres revue et validation CI.
+
+Les corrections de production sont reintegrees dans develop par pull request.
 
 ## 11. Responsabilité collective
 
 Chaque membre utilise son propre compte GitHub.
+
+Verifier son identite avant de contribuer :
+
+    git config user.name
+    git config user.email
+
+En cas de travail conjoint, utiliser une attribution Co-authored-by correspondant aux contributions reelles.
 Les contributions et validations doivent être réelles.
 Aucun résultat de test ne doit être inventé.
 
