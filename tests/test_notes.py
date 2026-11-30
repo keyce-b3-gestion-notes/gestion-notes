@@ -18,6 +18,9 @@ def test_mentions():
     assert mention(13) == "Assez bien"
     assert mention(15) == "Bien"
     assert mention(17.5) == "Très bien"
+    assert mention(17.99) == "Très bien"
+    assert mention(18) == "Excellent"
+    assert mention(20) == "Excellent"
 
 
 def test_admis():
