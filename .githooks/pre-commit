@@ -1,0 +1,6 @@
+#!/usr/bin/env sh
+set -eu
+
+if [ -f "outils/verifier_index.py" ]; then
+  python3 outils/verifier_index.py
+fi
