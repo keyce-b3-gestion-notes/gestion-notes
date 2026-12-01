@@ -17,3 +17,12 @@ Thumbs.db
 
 # Secrets
 .env
+
+# Artefacts locaux et configuration
+dist/
+build/
+.venv-validation/
+.coverage
+htmlcov/
+.env.*
+!.env.example
