@@ -30,6 +30,9 @@ def main(argv=None):
         metavar="FICHIER",
         help="Exporter le classement en JSON",
     )
+    parser.add_argument(
+        "--tri", choices=["nom", "moyenne"], default="moyenne"
+    )
     args = parser.parse_args(argv)
 
     etudiants = lire_csv(args.fichier)
@@ -41,6 +44,8 @@ def main(argv=None):
         etudiants_valides[nom] = notes
 
     lignes = classer(etudiants_valides)
+    if args.tri == "nom":
+        lignes = sorted(lignes, key=lambda ligne: ligne[1].casefold())
     for rang, nom, moy in lignes:
         statut = "Admis" if admis(moy) else "Ajourné"
         print(f"{rang:>2} {nom:<12} {moy:.2f} {mention(moy)} {statut}")
