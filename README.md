@@ -42,3 +42,7 @@ ruff check .
 1. Complétez `EQUIPE.md`.
 2. Créez les labels, milestones et issues : `python outils/initialiser_github.py --repo <organisation>/<depot>`.
 3. Lisez l'énoncé du TP : les règles de branches, de commits et de revue y sont décrites.
+
+## Wiki du projet
+
+La documentation complète (installation détaillée, conventions de l'équipe et journal des incidents) est disponible sur le [Wiki du projet](https://github.com/keyce-b3-gestion-notes/gestion-notes/wiki).
