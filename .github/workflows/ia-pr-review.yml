@@ -1,0 +1,101 @@
+name: Pré-revue IA des PR (GitHub Models)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+  models: read
+
+jobs:
+  pre-revue-ia:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout du dépôt
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extraire le diff de la PR
+        id: diff
+        run: |
+          git diff origin/${{ github.base_ref }}...HEAD -- ':!*.lock' | head -c 12000 > pr_diff.txt
+
+      - name: Appeler GitHub Models et publier la pré-revue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - << 'EOF'
+          import json
+          import os
+          import urllib.request
+
+          with open("pr_diff.txt", "r", encoding="utf-8", errors="replace") as f:
+              diff_text = f.read().strip()
+
+          if not diff_text:
+              print("Diff vide, aucune pré-revue nécessaire.")
+              raise SystemExit(0)
+
+          token = os.environ["GH_TOKEN"]
+          pr_number = os.environ["PR_NUMBER"]
+          repo = os.environ["REPO"]
+
+          prompt = (
+              "Tu es un assistant de pré-revue de code Python pour le projet gestion_notes. "
+              "Analyse ce diff Git et liste en français (5 points maximum, concis) : "
+              "1) les risques de bugs ou cas limites, "
+              "2) les tests manquants, "
+              "3) le respect des conventions (PEP 8, clarté).\n\n"
+              f"```diff\n{diff_text}\n```"
+          )
+
+          payload = json.dumps({
+              "model": "openai/gpt-4o-mini",
+              "messages": [
+                  {"role": "system", "content": "Tu fais une pré-revue technique factuelle et concise."},
+                  {"role": "user", "content": prompt},
+              ],
+              "temperature": 0.2,
+              "max_tokens": 500,
+          }).encode("utf-8")
+
+          req = urllib.request.Request(
+              "https://models.github.ai/inference/chat/completions",
+              data=payload,
+              headers={
+                  "Authorization": f"Bearer {token}",
+                  "Content-Type": "application/json",
+              },
+              method="POST",
+          )
+
+          try:
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  result = json.loads(resp.read().decode("utf-8"))
+              avis = result["choices"][0]["message"]["content"]
+          except Exception as exc:
+              avis = f"Pré-revue IA indisponible sur cette exécution ({exc})."
+
+          comment_body = json.dumps({
+              "body": f"### 🤖 Pré-revue automatique (GitHub Models)\n\n{avis}\n\n*Note : cette pré-revue ne remplace pas la validation humaine.*"
+          }).encode("utf-8")
+
+          comment_req = urllib.request.Request(
+              f"https://api.github.com/repos/{repo}/issues/{pr_number}/comments",
+              data=comment_body,
+              headers={
+                  "Authorization": f"Bearer {token}",
+                  "Accept": "application/vnd.github+json",
+                  "Content-Type": "application/json",
+              },
+              method="POST",
+          )
+          with urllib.request.urlopen(comment_req, timeout=30):
+              print("Commentaire de pré-revue publié.")
+          EOF
