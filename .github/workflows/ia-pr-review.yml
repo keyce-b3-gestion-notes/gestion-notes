@@ -20,7 +20,6 @@ jobs:
           fetch-depth: 0
 
       - name: Extraire le diff de la PR
-        id: diff
         run: |
           git diff origin/${{ github.base_ref }}...HEAD -- ':!*.lock' | head -c 12000 > pr_diff.txt
 
@@ -33,6 +32,7 @@ jobs:
           python3 - << 'EOF'
           import json
           import os
+          import urllib.error
           import urllib.request
 
           with open("pr_diff.txt", "r", encoding="utf-8", errors="replace") as f:
@@ -70,6 +70,8 @@ jobs:
               data=payload,
               headers={
                   "Authorization": f"Bearer {token}",
+                  "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28",
                   "Content-Type": "application/json",
               },
               method="POST",
@@ -77,8 +79,14 @@ jobs:
 
           try:
               with urllib.request.urlopen(req, timeout=30) as resp:
-                  result = json.loads(resp.read().decode("utf-8"))
+                  raw = resp.read().decode("utf-8", errors="replace").strip()
+                  if not raw:
+                      raise ValueError(f"Réponse HTTP {resp.status} vide depuis GitHub Models.")
+                  result = json.loads(raw)
               avis = result["choices"][0]["message"]["content"]
+          except urllib.error.HTTPError as err:
+              detail = err.read().decode("utf-8", errors="replace").strip()
+              avis = f"Erreur HTTP {err.code} lors de l'appel à GitHub Models : `{detail[:300]}`"
           except Exception as exc:
               avis = f"Pré-revue IA indisponible sur cette exécution ({exc})."
 
