@@ -52,13 +52,13 @@ ruff check .
 ## Exemple de sortie
 
 ```text
- 1 Carine       17.00 Très bien Admis
+ 1 Carine       17.00 TrÃ¨s bien Admis
  2 Emmanuel     15.00 Bien Admis
  3 Abena        13.00 Assez bien Admis
  4 Bella        13.00 Assez bien Admis
  5 Fanta        11.00 Passable Admis
- 6 Daouda       9.33 Ajourné Ajourné
-Moyenne : 13.05 | Médiane : 13.00 | Écart : 7.67 | Admis : 83.3%
+ 6 Daouda       9.33 AjournÃ© AjournÃ©
+Moyenne : 13.05 | MÃ©diane : 13.00 | Ã‰cart : 7.67 | Admis : 83.3%
 ```
 
 ## Options complementaires
@@ -66,5 +66,6 @@ Moyenne : 13.05 | Médiane : 13.00 | Écart : 7.67 | Admis : 83.3%
 ```bash
 python -m gestion_notes donnees/exemple.csv --tri nom
 python -m gestion_notes donnees/exemple.csv --tri moyenne
+python -m gestion_notes donnees/exemple.csv --export classement.csv
 python -m gestion_notes donnees/exemple.csv --json classement.json
 ```
