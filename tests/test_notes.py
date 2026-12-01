@@ -16,7 +16,14 @@ def test_moyenne_ponderee():
     assert moyenne([10, 16], [1, 2]) == 14
 
 
+def test_moyenne_ponderee_cas_limites():
+    assert moyenne([10, 16], [0, 2]) == 16
+    assert moyenne([10, 15], [0.5, 1.5]) == 13.75
+
+
 def test_moyenne_ponderee_erreurs():
+    with pytest.raises(ValueError):
+        moyenne([], [])
     with pytest.raises(ValueError):
         moyenne([10, 12], [1])
     with pytest.raises(ValueError):
