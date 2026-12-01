@@ -12,12 +12,28 @@ def test_moyenne_vide():
         moyenne([])
 
 
+def test_moyenne_ponderee():
+    assert moyenne([10, 16], [1, 2]) == 14
+
+
+def test_moyenne_ponderee_erreurs():
+    with pytest.raises(ValueError):
+        moyenne([10, 12], [1])
+    with pytest.raises(ValueError):
+        moyenne([10, 12], [1, -1])
+    with pytest.raises(ValueError):
+        moyenne([10, 12], [0, 0])
+
+
 def test_mentions():
     assert mention(8) == "Ajourné"
     assert mention(11) == "Passable"
     assert mention(13) == "Assez bien"
     assert mention(15) == "Bien"
     assert mention(17.5) == "Très bien"
+    assert mention(17.99) == "Très bien"
+    assert mention(18) == "Excellent"
+    assert mention(20) == "Excellent"
 
 
 def test_admis():
