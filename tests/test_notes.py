@@ -12,6 +12,19 @@ def test_moyenne_vide():
         moyenne([])
 
 
+def test_moyenne_ponderee():
+    assert moyenne([10, 16], [1, 2]) == 14
+
+
+def test_moyenne_ponderee_erreurs():
+    with pytest.raises(ValueError):
+        moyenne([10, 12], [1])
+    with pytest.raises(ValueError):
+        moyenne([10, 12], [1, -1])
+    with pytest.raises(ValueError):
+        moyenne([10, 12], [0, 0])
+
+
 def test_mentions():
     assert mention(8) == "Ajourné"
     assert mention(11) == "Passable"
